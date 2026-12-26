@@ -39,14 +39,25 @@
   <div class="page torn" data-torn="right">
     <div class="holes" aria-hidden="true"></div>
     <div class="hero-text">
-      <h1>hi, I'm Aashna</h1>
+      <div><h1>hi, I'm Aashna</h1><p class="status">currently <span id="status">debugging something, probably</span></p></div>
       <p>I build software, write papers about making AI honest, and sing. This is my desk. Hover over things to colour them in, and click one to see what's behind it.</p>
     </div>
     <div id="desk"></div>
     <span class="tip" id="tip" aria-hidden="true"></span>
-    <button class="cover" id="cover" type="button" aria-label="Open the sketchbook">
-      <span class="cover-label">Aashna Suman<small>sketchbook. open it!</small></span>
-    </button>
+    <button class="ribbon" id="closeBook" type="button">close the book</button>
+    <!-- the front cover. stickers can be dragged; data-draw picks the drawing -->
+    <div class="cover" id="cover">
+      <div class="cover-title"><span class="cut" id="cutName" role="img" aria-label="Aashna"></span><span class="cover-sub">this is my sketchbook</span></div>
+      <figure class="snap stick" style="left:7%;top:9%;--r:-8deg"><img src="assets/cover-photo.jpg" alt="Aashna singing at a Saptak show" draggable="false"><figcaption>yes, I sing too</figcaption></figure>
+      <span class="stick st" style="left:76%;top:8%;--r:9deg;width:15%" data-draw="lap"></span>
+      <span class="stick st" style="left:43%;top:9%;--r:-10deg;width:10%" data-draw="notes"></span>
+      <span class="stick st" style="left:9%;top:70%;--r:12deg;width:10.5%" data-draw="mug"></span>
+      <span class="stick st" style="left:82%;top:60%;--r:14deg;width:7.5%" data-draw="mic"></span>
+      <span class="stick st" style="left:63%;top:17%;--r:-14deg;width:7.5%" data-draw="star"></span>
+      <span class="stick memo" style="left:23%;top:72%;--r:-4deg">just one more feature</span>
+      <button class="open-btn" id="openBook" type="button">open me</button>
+      <i class="elastic" aria-hidden="true"></i>
+    </div>
   </div>
 </section>
 
@@ -66,7 +77,7 @@
     <h3>right now</h3>
     <p>building <b>Vidyut</b>, a startup, with my friends Aarush and Madhav</p>
     <p>reading papers on hidden assumptions</p>
-    <p>running on chai and deadlines</p>
+    <p>running on coffee and deadlines</p>
   </aside>
 </section>
 
@@ -117,11 +128,11 @@
       <li><h3>IMMUNE: Intelligent Model for Multi-Layered Unsupervised Neural Evolution for Anomaly Detection</h3>
         <p>Aashna Suman, Tanu Singh. Accepted at the 9th ICICC, 2026.</p><span class="scribble">has its own government copyright!</span></li>
       <li><h3>EduFAITH: A Requirements Engineering Framework for Ethical and Human-Centered AI in Educational Decision Systems</h3>
-        <p>Aashna Suman, Tanu Singh. Accepted in the edited book AI in Decision Sciences (ISTE), 2026.</p></li>
+        <p>Aashna Suman, Tanu Singh. Accepted in the edited book AI in Decision Sciences (ISTE), 2026.</p><span class="scribble">because students aren't data points</span></li>
       <li><h3>COBRA-EV: Constraint-aware Online Bandit and RL Architecture for EVs</h3>
         <p>V. Joshi, A. Bansal, A. Suman. Preprint on SSRN, July 2026.</p><span class="scribble">where should your EV charge?</span></li>
       <li><h3>FAITH in AI: A Novel Requirements Engineering Approach for Embedding Societal and Ethical Priorities</h3>
-        <p>Tanu Singh, Aashna Suman. Presented at BANDUNG AT 70, Indonesia, October 2025.</p></li>
+        <p>Tanu Singh, Aashna Suman. Presented at BANDUNG AT 70, Indonesia, October 2025.</p><span class="scribble">write the ethics in before the code</span></li>
       <li><h3>Innovative Sustainability: A Computational Approach to Carbon Footprint Tracking</h3>
         <p>Tanu Singh, Aashna Suman, Srishti Pundeer. ICSSCT 2k25; Wiley Journal of Engineering, April 2025.</p><span class="scribble">my very first one</span></li>
     </ol>
@@ -140,7 +151,7 @@
   <div class="snaps">
     <figure class="snap" style="--r:-5deg"><img src="assets/saptak-3.jpg" alt="Aashna singing at the mic during a Saptak show" width="1000" height="666" loading="lazy"><figcaption>solo at the mic</figcaption></figure>
     <figure class="snap" style="--r:3deg"><img src="assets/saptak-4.jpg" alt="Aashna laughing behind the harmonium on a candlelit stage" width="1000" height="562" loading="lazy"><figcaption>laughing mid-song, very professional</figcaption></figure>
-    <figure class="snap" style="--r:-2deg"><img src="assets/saptak-1.jpg" alt="Aashna singing with the ensemble on a candlelit stage" width="1000" height="665" loading="lazy"><figcaption>candlelit stage</figcaption></figure>
+    <figure class="snap" style="--r:-2deg"><img src="assets/saptak-5.jpg" alt="Aashna singing into the mic on stage, with smoke and bright stage lights behind her" width="1100" height="733" loading="lazy"><figcaption>lights, smoke, and one long note</figcaption></figure>
     <figure class="snap" style="--r:5deg"><img src="assets/saptak-2.jpg" alt="The Saptak crew squeezed together backstage" width="1000" height="667" loading="lazy"><figcaption>backstage crew</figcaption></figure>
   </div>
   <div class="harm" id="harm">
@@ -203,6 +214,11 @@
   </ul>
   <p><a href="mailto:aashnasuman19@gmail.com">aashnasuman19@gmail.com</a>, <a href="https://www.linkedin.com/in/aashnasuman" target="_blank" rel="noopener">LinkedIn</a>, <a href="https://github.com/aashna-boop" target="_blank" rel="noopener">GitHub</a></p>
 </dialog>
+
+<!-- show lights -->
+<div class="dark" id="dark" aria-hidden="true"></div>
+<div id="glows" role="group" aria-label="Show lights, each one rings a note"></div>
+<button class="lights-off" id="lightsOff" type="button">lights back on</button>
 
 <div id="toast" class="toast" role="status"></div>
 <script src="drawings.js"></script>

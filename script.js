@@ -57,7 +57,7 @@ if (innerWidth <= 820) $('.desk').setAttribute('viewBox', '306 0 746 470');
 $$('[data-draw]').forEach((el) => { el.innerHTML = draw(el.dataset.draw); });
 $('#border').innerHTML = DRAWINGS.strip.repeat(10);
 
-if (touch) $('.hero-text p').textContent = 'I build software, write papers about making AI honest, and sing. This is my desk. Tap something to see what’s behind it.';
+if (touch) $('.hero-text > p').textContent = 'I build software, write papers about making AI honest, and sing. This is my desk. Tap something to see what’s behind it.';
 
 /* labels over desk objects */
 const tip = $('#tip'), page = $('.page');
@@ -67,12 +67,61 @@ $$('.obj').forEach((o) => {
   o.addEventListener('pointerenter', show); o.addEventListener('pointerleave', hide); o.addEventListener('focus', show); o.addEventListener('blur', hide);
 });
 
-/* ============ sketchbook cover ============ */
-const cover = $('#cover'); let seen = false;
+/* ============ front cover ============ */
+// cut-out letters: [letter, paper, ink, tilt, nudge]
+$('#cutName').innerHTML = [['A', '#eaa93c', '#5b1830', -7, 0], ['a', '#f5ede0', '#7d2242', 5, 6], ['s', '#dc9fb3', '#451324', -4, -5], ['h', '#8fae93', '#2f1a22', 6, 3], ['n', '#fbe9c4', '#cf4a3c', -6, -2], ['a', '#4a4774', '#fbe9c4', 8, 5]]
+  .map(([l, bg, ink, r, y], i) => `<b aria-hidden="true" style="background:${bg};color:${ink};--r:${r}deg;--y:${y}px;--i:${i}">${l}</b>`).join('');
+const cover = $('#cover'); let seen = false, openTimer;
 try { seen = sessionStorage.getItem('opened'); } catch (e) {}
-const openCover = () => { if (cover.classList.contains('open')) return; cover.classList.add('open'); try { sessionStorage.setItem('opened', '1'); } catch (e) {} setTimeout(() => cover.classList.add('gone'), 1200); };
-if (seen || calm || location.hash) cover.classList.add('gone');
-else { cover.addEventListener('click', openCover); addEventListener('scroll', openCover, { once: true, passive: true }); setTimeout(openCover, 1700); }
+function openBook() { clearTimeout(openTimer); if (cover.classList.contains('open')) return; cover.classList.add('open'); try { sessionStorage.setItem('opened', '1'); } catch (e) {} setTimeout(() => { if (cover.classList.contains('open')) cover.classList.add('gone'); }, calm ? 0 : 1200); }
+function closeBook() { showLights(false); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); cover.classList.remove('gone'); void cover.offsetWidth; cover.classList.remove('open'); $('#openBook').focus({ preventScroll: true }); }
+if (seen || location.hash) cover.classList.add('open', 'gone');
+else { openTimer = setTimeout(openBook, 12000); addEventListener('scroll', () => { if (scrollY > 60) openBook(); }, { passive: true }); }
+$('#closeBook').onclick = closeBook;
+// the cover leans towards the mouse
+if (!touch && !calm) cover.addEventListener('pointermove', (e) => { const r = cover.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; cover.style.setProperty('--ty', (x * -5).toFixed(2) + 'deg'); cover.style.setProperty('--tx', ((.5 - y) * 3).toFixed(2) + 'deg'); cover.style.setProperty('--lx', x * 100 + '%'); cover.style.setProperty('--ly', y * 100 + '%'); });
+// peel stickers and move them
+let dragged = false;
+$$('.stick', cover).forEach((el, i) => {
+  el.style.setProperty('--n', i); let from = null;
+  el.addEventListener('pointerdown', (e) => { clearTimeout(openTimer); from = { x: e.clientX, y: e.clientY, l: el.offsetLeft, t: el.offsetTop }; dragged = false; el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointermove', (e) => { if (!from) return; const dx = e.clientX - from.x, dy = e.clientY - from.y; if (Math.hypot(dx, dy) > 5) dragged = true; if (dragged) { el.style.left = Math.max(-20, Math.min(cover.clientWidth - 40, from.l + dx)) + 'px'; el.style.top = Math.max(-20, Math.min(cover.clientHeight - 40, from.t + dy)) + 'px'; } });
+  ['pointerup', 'pointercancel'].forEach((n) => el.addEventListener(n, () => { from = null; }));
+});
+cover.addEventListener('click', (e) => { if (e.target.closest('.stick')) return; openBook(); });
+
+/* what I'm up to, typed out under the name */
+const STATUS = ['debugging something, probably', 'on my second coffee', 'humming at my laptop', 'adding just one more feature', 'arguing with an abstract'];
+if (!calm) { let n = 0, at = STATUS[0].length, back = true; const el = $('#status');
+  setTimeout(function type() { at += back ? -1 : 1; el.textContent = STATUS[n].slice(0, at); let wait = back ? 28 : 62; if (back && at <= 0) { back = false; n = (n + 1) % STATUS.length; wait = 260; } else if (!back && at >= STATUS[n].length) { back = true; wait = 2600; } setTimeout(type, wait); }, 4500); }
+
+/* ============ show lights ============ */
+// eight bulbs, eight notes: Sa Re Ga Ma Pa Dha Ni Sa
+const BULBS = [[738, 60], [790, 82], [842, 82], [892, 64], [950, 70], [1004, 90], [1060, 90], [1118, 70]], SCALE = [0, 2, 4, 5, 7, 9, 11, 12];
+const lights = $('[data-obj=lights]'), glows = $('#glows'), dark = $('#dark');
+BULBS.forEach((_, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'glow'; b.hidden = true; b.style.cssText = `--i:${i};--c:${i % 3 === 1 ? '#ff9fc0' : '#ffc34d'}`; b.setAttribute('aria-label', ['Sa', 'Re', 'Ga', 'Ma', 'Pa', 'Dha', 'Ni', 'high Sa'][i]); b.onpointerenter = () => ring(i); b.onclick = () => ring(i, true); glows.append(b); });
+function placeGlows() { const svg = $('.desk'), m = svg.getScreenCTM(), box = svg.getBoundingClientRect(); [...glows.children].forEach((g, i) => { const [x, y] = BULBS[i], px = m.a * x + m.e, py = m.d * (y + 30) + m.f; g.hidden = px > box.right - 6; g.style.left = px + scrollX + 'px'; g.style.top = py + scrollY + 'px'; }); }
+let lastRing = 0;
+function ring(i, force) {
+  if (!document.body.classList.contains('showtime')) return; const now = performance.now(); if (!force && now - lastRing < 90) return; lastRing = now;
+  const g = glows.children[i]; g.classList.add('ring'); setTimeout(() => g.classList.remove('ring'), 130);
+  wake(); const t = audio.currentTime, f = 523.25 * 2 ** (SCALE[i] / 12);
+  [[1, .11, 1.5], [2.76, .03, .5]].forEach(([m, v, len]) => { const o = audio.createOscillator(), a = audio.createGain(); o.frequency.value = f * m; a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(v, t + .008); a.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(a).connect(out); o.start(t); o.stop(t + len); });
+}
+let lightTimers = [];
+function showLights(on) {
+  const was = document.body.classList.contains('showtime'); if (on === was) return;
+  document.body.classList.toggle('showtime', on); $('#desk').classList.toggle('colour', on); lightTimers.forEach(clearTimeout); lightTimers = []; tip.classList.remove('on');
+  if (!on) { [...glows.children].forEach((g) => { g.classList.remove('lit'); g.hidden = true; }); return; }
+  placeGlows(); [...glows.children].forEach((g, i) => lightTimers.push(setTimeout(() => { g.classList.add('lit'); if (!g.hidden) ring(i, true); }, 350 + i * 170)));
+  lightTimers.push(setTimeout(() => toast('it’s showtime! play the bulbs, move the spotlight'), 1900));
+}
+lights.addEventListener('click', () => { wake(); showLights(true); });
+lights.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); wake(); showLights(true); } });
+$('#lightsOff').onclick = () => { showLights(false); lights.focus({ preventScroll: true }); tip.classList.remove('on'); };
+addEventListener('keydown', (e) => { if (e.key === 'Escape') showLights(false); });
+['pointermove', 'pointerdown'].forEach((n) => addEventListener(n, (e) => { dark.style.setProperty('--sx', e.clientX + 'px'); dark.style.setProperty('--sy', e.clientY + 'px'); }, { passive: true }));
+addEventListener('resize', () => { if (document.body.classList.contains('showtime')) placeGlows(); });
 
 /* ============ clothesline ============ */
 const pegs = $('#pegs');
@@ -116,7 +165,7 @@ function watch(el) { if (seer) seer.observe(el); }
 
 $$('[data-torn]').forEach(tear);
 PROJECTS.forEach(hang); hangPinned();
-$$('.job,.lined,.postcard').forEach(watch); if (seer) $$('.obj').forEach((o, i) => setTimeout(() => o.classList.add('colour'), 2900 + i * 350));
+$$('.job,.lined,.postcard').forEach(watch); if (seer) $$('.obj').forEach((o, i) => setTimeout(() => o.classList.add('colour'), 1200 + i * 350));
 
 /* ============ notepad beside the jobs ============ */
 const pad = $('#padText'), jobs = $$('.job');
